@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Moina — Personal AI Assistant</title>
+
+  <!-- Fonts: Plus Jakarta Sans + Noto Sans Devanagari for crisp Hindi & English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #07070d;
+      --bg-surface: rgba(20, 20, 34, 0.72);
+      --bg-card: rgba(255, 255, 255, 0.05);
+      --bg-card-hover: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-glow: rgba(236, 72, 153, 0.35);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-rose: #ec4899;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+
+      --gradient-moina: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #06b6d4 100%);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior: contain;
+    }
+
+    /* Ambient Aurora Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.25;
+      animation: floatAurora 16s ease-in-out infinite alternate;
+    }
+
+    .aurora-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--accent-violet);
+      top: -100px;
+      left: -80px;
+    }
+
+    .aurora-2 {
+      width: 300px;
+      height: 300px;
+      background: var(--accent-rose);
+      bottom: 80px;
+      right: -90px;
+      animation-delay: -5s;
+    }
+
+    .aurora-3 {
+      width: 220px;
+      height: 220px;
+      background: var(--accent-cyan);
+      top: 40%;
+      left: 30%;
+      opacity: 0.12;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatAurora {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 25px) scale(1.12); }
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 680px;
+      margin: 0 auto;
+      padding-top: var(--safe-top);
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(7, 7, 13, 0.65);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--gradient-moina);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(236, 72, 153, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-status {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .status-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.93); }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* HTTPS / Mic Warning Banner */
+    .warn-banner {
+      margin: 8px 16px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Chat Area */
+    .chat-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-viewport::-webkit-scrollbar { width: 4px; }
+    .chat-viewport::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+    /* Empty Hero State with Moina Orb */
+    .hero-stage {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .orb-wrapper {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(236, 72, 153, 0.35);
+      animation: pulseRing 3s ease-out infinite;
+    }
+
+    .orb-ring:nth-child(2) {
+      animation-delay: 1.5s;
+      border-color: rgba(34, 211, 238, 0.3);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.8; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    .moina-orb {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f9a8d4, #ec4899 38%, #7c3aed 75%, #06b6d4 100%);
+      box-shadow:
+        0 0 36px rgba(236, 72, 153, 0.45),
+        inset 0 0 20px rgba(255, 255, 255, 0.35);
+      animation: orbBreath 4s ease-in-out infinite;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      background: linear-gradient(to right, #fff, #e2e8f0, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 310px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    .suggestion-chip {
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .suggestion-chip:hover, .suggestion-chip:active {
+      background: var(--bg-card-hover);
+      border-color: var(--border-glow);
+      transform: translateY(-1px);
+    }
+
+    /* Message Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      animation: msgIn 0.25s ease-out;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-bubble {
+      padding: 12px 15px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.52;
+      word-wrap: break-word;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.25);
+    }
+
+    .msg-row.assistant .msg-bubble {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .speak-mini-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .speak-mini-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+
+    /* Thinking Dots */
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--accent-violet); }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; background: var(--accent-cyan); }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Floating Status / Live Transcript / Timer Pills */
+    .floating-tray {
+      padding: 0 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-transcript-pill {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: #cffafe;
+      font-size: 13.5px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .timers-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ede9fe;
+    }
+
+    .timer-pill button {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* Bottom Controls Dock */
+    .bottom-dock {
+      padding: 10px 16px calc(14px + var(--safe-bottom));
+      background: rgba(7, 7, 13, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .text-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 5px 6px 5px 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input-row:focus-within {
+      border-color: rgba(139, 92, 246, 0.55);
+    }
+
+    .text-input-row input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-family: inherit;
+      min-width: 0;
+    }
+
+    .text-input-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: none;
+      background: var(--gradient-moina);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .voice-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 12px;
+    }
+
+    .side-toggle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      width: 68px;
+    }
+
+    .side-toggle .circle-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .side-toggle.active { color: var(--accent-cyan); }
+    .side-toggle.active .circle-icon {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--accent-cyan);
+    }
+
+    /* Hero Mic Button */
+    .mic-container {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .mic-pulse {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--gradient-moina);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mic-btn {
+      position: relative;
+      z-index: 2;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gradient-moina);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(236, 72, 153, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .mic-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mic-container.listening .mic-btn {
+      background: linear-gradient(135deg, #06b6d4, #ec4899);
+      box-shadow: 0 0 34px rgba(34, 211, 238, 0.65);
+      transform: scale(1.06);
+    }
+
+    .mic-container.listening .mic-pulse {
+      animation: micWave 1.4s ease-out infinite;
+    }
+
+    .mic-container.speaking .mic-btn {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      animation: orbBreath 1.2s ease-in-out infinite;
+    }
+
+    @keyframes micWave {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .mic-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: -4px;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 86dvh;
+      background: #11111d;
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(20px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      animation: sheetUp 0.25s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-group select option {
+      background: #161626;
+      color: #fff;
+    }
+
+    .field-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .primary-btn {
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--gradient-moina);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Tasks List */
+    .task-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .task-add-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--accent-violet);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .task-item.done .task-check {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+    }
+
+    .task-info { flex: 1; min-width: 0; }
+    .task-title { font-size: 14px; font-weight: 500; }
+    .task-time { font-size: 11.5px; color: var(--accent-cyan); margin-top: 2px; }
+
+    .task-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      animation: fadeToast 0.2s ease-out;
+    }
+
+    @keyframes fadeToast {
+      from { opacity: 0; transform: translate(-50%, -8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-dot">M</div>
+        <div class="brand-text">
+          <h1>Moina</h1>
+          <div class="brand-status">
+            <span class="status-indicator"></span>
+            <span id="statusLabel">Ready • Smart Mode</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn" id="langCycleBtn" title="Switch Speech Language">
+          <span id="langBadge">Hinglish</span>
+        </button>
+
+        <button class="icon-btn" id="openTasksBtn" aria-label="Daily Tasks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="badge-count hidden" id="tasksBadge">0</span>
+        </button>
+
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Protocol Warning (only visible if opened via file://) -->
+    <div class="warn-banner hidden" id="protocolWarning">
+      <strong>Android Mic Notice:</strong> Open Moina over <strong>HTTPS</strong> (e.g., Netlify Drop / GitHub Pages) or <code>localhost</code> for microphone permission to work on Android Chrome.
+    </div>
+
+    <!-- Chat Viewport -->
+    <main class="chat-viewport" id="chatViewport">
+      <div class="hero-stage" id="heroStage">
+        <div class="orb-wrapper" id="heroOrbTap" title="Tap to talk">
+          <div class="orb-ring"></div>
+          <div class="orb-ring"></div>
+          <div class="moina-orb"></div>
+        </div>
+        <h2 class="hero-title" id="heroGreeting">Namaste! I'm Moina</h2>
+        <p class="hero-subtitle">
+          Speak in Hindi, English, or Hinglish. I can answer questions, manage your daily tasks, and keep you company.
+        </p>
+        <div class="chips-grid">
+          <button class="suggestion-chip" data-prompt="Namaste Moina, aaj mera din organize karne mein help karo">✨ Aaj ka din plan karein?</button>
+          <button class="suggestion-chip" data-prompt="5 minute ka chai timer lagao">⏱️ 5 min timer lagao</button>
+          <button class="suggestion-chip" data-prompt="Remind me to drink water at 4 PM">💧 Add water reminder</button>
+          <button class="suggestion-chip" data-prompt="Explain black holes simply in Hinglish">🌌 Explain in Hinglish</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Live Transcript & Active Timers -->
+    <div class="floating-tray">
+      <div class="timers-strip hidden" id="timersStrip"></div>
+      <div class="live-transcript-pill hidden" id="liveTranscript">Listening...</div>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <footer class="bottom-dock">
+      <div class="text-input-row">
+        <input type="text" id="textInput" placeholder="Message Moina in Hindi, English, or Hinglish..." autocomplete="off" />
+        <button class="send-btn" id="sendBtn" aria-label="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+
+      <div class="voice-controls-row">
+        <button class="side-toggle active" id="voiceReplyToggle" title="Toggle Voice Replies">
+          <div class="circle-icon" id="voiceReplyIcon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </div>
+          <span>Voice On</span>
+        </button>
+
+        <div class="mic-container" id="micContainer">
+          <div class="mic-pulse"></div>
+          <button class="mic-btn" id="micBtn" aria-label="Speak to Moina">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+
+        <button class="side-toggle" id="handsFreeToggle" title="Continuous Conversation">
+          <div class="circle-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <span>Auto-Chat</span>
+        </button>
+      </div>
+      <div class="mic-hint" id="micHint">Tap mic to speak</div>
+    </footer>
+  </div>
+
+  <!-- Tasks Modal -->
+  <div class="modal-backdrop hidden" id="tasksModal">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2>Daily Tasks & Reminders</h2>
+        <button class="close-btn" data-close="tasksModal">&times;</button>
+      </div>
+
+      <div class="task-add-row">
+        <input type="text" id="newTaskInput" placeholder="Add a new task..." />
+        <button class="primary-btn" id="addTaskBtn">Add</button>
+      </div>
+
+      <div class="task-list" id="taskList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2>Moina Settings</h2>
+        <button class="close-btn" data-close="settingsModal">&times;</button>
+      </div>
+
+      <div class="field-group">
+        <label for="userNameInput">Your Preferred Name</label>
+        <input type="text" id="userNameInput" placeholder="e.g., Aarav, Priya (optional)" />
+        <span class="field-note">Moina will only call you by name when it feels natural (greetings, encouragement, or reminders).</span>
+      </div>
+
+      <div class="field-group">
+        <label for="apiKeyInput">Gemini API Key (for Full AI Intelligence)</label>
+        <input type="password" id="apiKeyInput" placeholder="Paste your AIza... key from Google AI Studio" />
+        <span class="field-note">Stored privately in your browser only. Without a key, Moina runs in Offline Smart Mode (tasks, timers & basic Hinglish chat).</span>
+      </div>
+
+      <div class="field-group">
+        <label for="modelSelect">Gemini Model</label>
+        <select id="modelSelect">
+          <option value="gemini-helium">Gemini Helium (Fast & Smartest)</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra-Fast)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="hindiVoiceSelect">Hindi Female Voice</label>
+        <select id="hindiVoiceSelect"></select>
+      </div>
+
+      <div class="field-group">
+        <label for="englishVoiceSelect">English / Hinglish Female Voice</label>
+        <select id="englishVoiceSelect"></select>
+      </div>
+
+      <button class="primary-btn" id="saveSettingsBtn">Save Preferences</button>
+      <button class="danger-btn" id="clearChatBtn">Clear Conversation History</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Dynamic Inline PWA Manifest ----------
+      const manifestData = {
+        name: "Moina AI Assistant",
+        short_name: "Moina",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#07070d",
+        theme_color: "#0b0b14",
+        icons: [{
+          src: "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="192" height="192" rx="48" fill="#0b0b14"/><circle cx="96" cy="96" r="54" fill="url(#g)"/><text x="96" y="114" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="56" fill="#fff">M</text></svg>`),
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // ---------- State & Storage ----------
+      const STORAGE_KEYS = {
+        SETTINGS: 'moina_settings_v1',
+        TASKS: 'moina_tasks_v1',
+        CHAT: 'moina_chat_v1'
+      };
+
+      const defaultSettings = {
+        userName: '',
+        apiKey: '',
+        model: 'gemini-helium',
+        speechLangMode: 'en-IN', // 'en-IN' (Hinglish), 'hi-IN' (Hindi), 'en-US' (English)
+        voiceReply: true,
+        handsFree: false,
+        hindiVoiceURI: '',
+        englishVoiceURI: ''
+      };
+
+      let settings = loadJSON(STORAGE_KEYS.SETTINGS, defaultSettings);
+      let tasks = loadJSON(STORAGE_KEYS.TASKS, []);
+      let chatHistory = loadJSON(STORAGE_KEYS.CHAT, []); // [{role: 'user'|'model', text: string}]
+      let activeTimers = []; // [{id, label, endTime, intervalId}]
+
+      let isListening = false;
+      let isSpeaking = false;
+      let isThinking = false;
+      let recognition = null;
+      let availableVoices = [];
+      let speechSessionId = 0;
+
+      // ---------- DOM Refs ----------
+      const $ = (id) => document.getElementById(id);
+      const chatViewport = $('chatViewport');
+      const heroStage = $('heroStage');
+      const heroGreeting = $('heroGreeting');
+      const statusLabel = $('statusLabel');
+      const langBadge = $('langBadge');
+      const liveTranscript = $('liveTranscript');
+      const micContainer = $('micContainer');
+      const micBtn = $('micBtn');
+      const micHint = $('micHint');
+      const textInput = $('textInput');
+      const sendBtn = $('sendBtn');
+      const voiceReplyToggle = $('voiceReplyToggle');
+      const handsFreeToggle = $('handsFreeToggle');
+      const tasksBadge = $('tasksBadge');
+      const timersStrip = $('timersStrip');
+
+      // ---------- Init ----------
+      function init() {
+        if (location.protocol === 'file:') {
+          $('protocolWarning').classList.remove('hidden');
+        }
+
+        updateHeaderStatus();
+        updateHeroGreeting();
+        updateLangBadge();
+        updateToggleUI();
+        renderTasks();
+        renderSavedChat();
+        setupVoices();
+        setupSpeechRecognition();
+        bindEvents();
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? { ...fallback, ...JSON.parse(raw) } : (Array.isArray(fallback) ? [] : { ...fallback });
+        } catch {
+          return Array.isArray(fallback) ? [] : { ...fallback };
+        }
+      }
+
+      function loadArrayJSON(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : [];
+        } catch { return []; }
+      }
+
+      // Fix array loading
+      tasks = loadArrayJSON(STORAGE_KEYS.TASKS);
+      chatHistory = loadArrayJSON(STORAGE_KEYS.CHAT);
+
+      function saveSettings() {
+        try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch {}
+      }
+
+      function saveTasks() {
+        try { localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks)); } catch {}
+        renderTasks();
+      }
+
+      function saveChat() {
+        try {
+          const trimmed = chatHistory.slice(-30);
+          localStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(trimmed));
+        } catch {}
+      }
+
+      function showToast(msg) {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function updateHeaderStatus() {
+        const modeText = settings.apiKey ? 'Gemini Connected' : 'Local Smart Mode';
+        if (isListening) statusLabel.textContent = 'Listening...';
+        else if (isThinking) statusLabel.textContent = 'Thinking...';
+        else if (isSpeaking) statusLabel.textContent = 'Speaking...';
+        else statusLabel.textContent = `Ready • ${modeText}`;
+      }
+
+      function updateHeroGreeting() {
+        const hr = new Date().getHours();
+        const timeGreet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+        heroGreeting.textContent = settings.userName
+          ? `${timeGreet}, ${settings.userName}! I'm Moina`
+          : `${timeGreet}! I'm Moina`;
+      }
+
+      function updateLangBadge() {
+        const labels = { 'en-IN': 'Hinglish', 'hi-IN': 'हिन्दी', 'en-US': 'English' };
+        langBadge.textContent = labels[settings.speechLangMode] || 'Hinglish';
+      }
+
+      function updateToggleUI() {
+        voiceReplyToggle.classList.toggle('active', settings.voiceReply);
+        voiceReplyToggle.querySelector('span').textContent = settings.voiceReply ? 'Voice On' : 'Muted';
+        handsFreeToggle.classList.toggle('active', settings.handsFree);
+      }
+
+      // ---------- Voices (Hindi & Indian English Female Priority) ----------
+      function setupVoices() {
+        const load = () => {
+          availableVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+          populateVoiceSelectors();
+        };
+        load();
+        if (window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = load;
+        }
+      }
+
+      function isLikelyFemale(voiceName) {
+        const n = voiceName.toLowerCase();
+        const femaleHints = ['female', 'woman', 'heera', 'lekha', 'kalpana', 'veena', 'swara', 'priya', 'aditi', 'raveena', 'neerja', 'samantha', 'karen', 'google हिन्दी', 'hi-in-x-hia', 'hi-in-x-hid', 'en-in-x-end', 'en-in-x-enc'];
+        const maleHints = ['male', 'rishi', 'hemant', 'prabhat', 'madhur', 'daniel', 'david', 'mark', 'alex'];
+        if (maleHints.some(m => n.includes(m))) return false;
+        if (femaleHints.some(f => n.includes(f))) return true;
+        return true; // neutral fallback
+      }
+
+      function findBestVoice(langPrefix, savedURI) {
+        if (!availableVoices.length) return null;
+        if (savedURI) {
+          const exact = availableVoices.find(v => v.voiceURI === savedURI);
+          if (exact) return exact;
+        }
+        const matches = availableVoices.filter(v => v.lang.toLowerCase().startsWith(langPrefix.toLowerCase()));
+        if (matches.length) {
+          const female = matches.find(v => isLikelyFemale(v.name));
+          return female || matches[0];
+        }
+        if (langPrefix === 'en-IN') {
+          const anyEn = availableVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
+          return anyEn.find(v => isLikelyFemale(v.name)) || anyEn[0] || availableVoices[0];
+        }
+        return availableVoices[0];
+      }
+
+      function populateVoiceSelectors() {
+        const hiSelect = $('hindiVoiceSelect');
+        const enSelect = $('englishVoiceSelect');
+        hiSelect.innerHTML = '<option value="">Auto (Best Hindi Female)</option>';
+        enSelect.innerHTML = '<option value="">Auto (Best Indian English Female)</option>';
+
+        availableVoices.forEach(v => {
+          const opt = `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
+          if (v.lang.toLowerCase().startsWith('hi')) hiSelect.insertAdjacentHTML('beforeend', opt);
+          if (v.lang.toLowerCase().startsWith('en')) enSelect.insertAdjacentHTML('beforeend', opt);
+        });
+
+        hiSelect.value = settings.hindiVoiceURI || '';
+        enSelect.value = settings.englishVoiceURI || '';
+      }
+
+      // ---------- Text-to-Speech (Sentence-Chunked for Android Reliability) ----------
+      function cleanForSpeech(text) {
+        return text
+          .replace(/\[\[ACTION:[\s\S]*?\]\]/g, '')
+          .replace(/[*_`#>~]/g, '')
+          .replace(/[\u{1F300}-\u{1FAFF}]/gu, '') // strip emojis so TTS doesn't read emoji names
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function detectLangForText(text) {
+        return /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
+      }
+
+      function stopSpeaking() {
+        speechSessionId++;
+        isSpeaking = false;
+        micContainer.classList.remove('speaking');
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+        updateHeaderStatus();
+      }
+
+      function speakText(rawText) {
+        if (!settings.voiceReply || !window.speechSynthesis) return;
+        const clean = cleanForSpeech(rawText);
+        if (!clean) return;
+
+        stopSpeaking();
+        const mySession = speechSessionId;
+        isSpeaking = true;
+        micContainer.classList.add('speaking');
+        micHint.textContent = 'Moina is speaking • Tap mic to interrupt';
+        updateHeaderStatus();
+
+        // Split into chunks to prevent Android Chrome TTS cutoff bug on long utterances
+        const chunks = clean.match(/[^.!?।\n]+[.!?।]?/g) || [clean];
+        let index = 0;
+
+        function speakNext() {
+          if (mySession !== speechSessionId || index >= chunks.length) {
+            if (mySession === speechSessionId) {
+              isSpeaking = false;
+              micContainer.classList.remove('speaking');
+              micHint.textContent = 'Tap mic to speak';
+              updateHeaderStatus();
+              if (settings.handsFree && !isListening) {
+                setTimeout(() => startListening(), 450);
+              }
+            }
+            return;
+          }
+
+          const piece = chunks[index++].trim();
+          if (!piece) { speakNext(); return; }
+
+          const lang = detectLangForText(piece);
+          const utt = new SpeechSynthesisUtterance(piece);
+          const voice = findBestVoice(
+            lang,
+            lang === 'hi-IN' ? settings.hindiVoiceURI : settings.englishVoiceURI
+          );
+          if (voice) utt.voice = voice;
+          utt.lang = lang;
+          utt.pitch = 1.08; // slightly warm female inflection
+          utt.rate = 1.02;
+
+          utt.onend = () => speakNext();
+          utt.onerror = () => speakNext();
+          window.speechSynthesis.speak(utt);
+        }
+
+        speakNext();
+      }
+
+      // ---------- Speech-to-Text (Android Chrome Web Speech API) ----------
+      function setupSpeechRecognition() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          micHint.textContent = 'Voice input unavailable in this browser (use Chrome)';
+          return;
+        }
+        recognition = new SR();
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.maxAlternatives = 1;
+
+        let finalTranscript = '';
+
+        recognition.onstart = () => {
+          isListening = true;
+          finalTranscript = '';
+          micContainer.classList.add('listening');
+          liveTranscript.classList.remove('hidden');
+          liveTranscript.textContent = settings.speechLangMode === 'hi-IN' ? 'सुन रही हूँ...' : 'Listening...';
+          micHint.textContent = 'Listening • Tap again to stop';
+          updateHeaderStatus();
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t + ' ';
+            else interim += t;
+          }
+          liveTranscript.textContent = (finalTranscript + interim).trim() || 'Listening...';
+        };
+
+        recognition.onerror = (event) => {
+          isListening = false;
+          micContainer.classList.remove('listening');
+          liveTranscript.classList.add('hidden');
+          micHint.textContent = 'Tap mic to speak';
+          updateHeaderStatus();
+
+          if (event.error === 'not-allowed') {
+            showToast('Microphone permission denied. Allow mic in browser settings.');
+          } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+            showToast(`Mic error: ${event.error}`);
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micContainer.classList.remove('listening');
+          liveTranscript.classList.add('hidden');
+          micHint.textContent = 'Tap mic to speak';
+          updateHeaderStatus();
+
+          const textToSend = finalTranscript.trim();
+          if (textToSend) {
+            handleUserMessage(textToSend);
+          }
+        };
+      }
+
+      function startListening() {
+        if (!recognition) {
+          showToast('Use Google Chrome on Android/Desktop for voice input.');
+          return;
+        }
+        stopSpeaking();
+        if (navigator.vibrate) navigator.vibrate(25);
+        recognition.lang = settings.speechLangMode || 'en-IN';
+        try {
+          recognition.start();
+        } catch {
+          // Already started
+        }
+      }
+
+      function stopListening() {
+        if (recognition && isListening) {
+          recognition.stop();
+        }
+      }
+
+      // ---------- Chat Rendering ----------
+      function renderSavedChat() {
+        if (!chatHistory.length) return;
+        heroStage.classList.add('hidden');
+        chatHistory.forEach(m => appendMessageDOM(m.role, m.text, false));
+        scrollToBottom();
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatMessageHtml(text) {
+        return escapeHtml(text)
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>');
+      }
+
+      function appendMessageDOM(role, text, animate = true) {
+        heroStage.classList.add('hidden');
+        const row = document.createElement('div');
+        row.className = `msg-row ${role === 'user' ? 'user' : 'assistant'}`;
+        if (!animate) row.style.animation = 'none';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        bubble.innerHTML = formatMessageHtml(text);
+        row.appendChild(bubble);
+
+        if (role !== 'user') {
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          meta.innerHTML = `<span>Moina</span>`;
+          const playBtn = document.createElement('button');
+          playBtn.className = 'speak-mini-btn';
+          playBtn.innerHTML = '🔊 Listen';
+          playBtn.onclick = () => speakText(text);
+          meta.appendChild(playBtn);
+          row.appendChild(meta);
+        }
+
+        chatViewport.appendChild(row);
+        scrollToBottom();
+      }
+
+      function showThinkingBubble() {
+        heroStage.classList.add('hidden');
+        const row = document.createElement('div');
+        row.className = 'msg-row assistant';
+        row.id = 'thinkingRow';
+        row.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+        chatViewport.appendChild(row);
+        scrollToBottom();
+      }
+
+      function removeThinkingBubble() {
+        const el = $('thinkingRow');
+        if (el) el.remove();
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => {
+          chatViewport.scrollTop = chatViewport.scrollHeight;
+        });
+      }
+
+      // ---------- Daily Tasks & Live Timers Engine ----------
+      function renderTasks() {
+        const pendingCount = tasks.filter(t => !t.done).length;
+        tasksBadge.textContent = pendingCount;
+        tasksBadge.classList.toggle('hidden', pendingCount === 0);
+
+        const list = $('taskList');
+        if (!tasks.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:18px 0;">No tasks yet. Tell Moina to add a task or reminder!</p>`;
+          return;
+        }
+
+        list.innerHTML = '';
+        tasks.forEach(task => {
+          const item = document.createElement('div');
+          item.className = `task-item ${task.done ? 'done' : ''}`;
+          item.innerHTML = `
+            <button class="task-check" aria-label="Toggle task">${task.done ? '✓' : ''}</button>
+            <div class="task-info">
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              ${task.time ? `<div class="task-time">⏰ ${escapeHtml(task.time)}</div>` : ''}
+            </div>
+            <button class="task-del" aria-label="Delete">&times;</button>
+          `;
+          item.querySelector('.task-check').onclick = () => {
+            task.done = !task.done;
+            saveTasks();
+          };
+          item.querySelector('.task-del').onclick = () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+          };
+          list.appendChild(item);
+        });
+      }
+
+      function addTask(title, time = '') {
+        tasks.unshift({ id: Date.now().toString(), title: title.trim(), time: time.trim(), done: false });
+        saveTasks();
+        showToast(`Task added: ${title}`);
+      }
+
+      function completeTaskByQuery(query) {
+        const q = query.toLowerCase();
+        const found = tasks.find(t => !t.done && t.title.toLowerCase().includes(q));
+        if (found) {
+          found.done = true;
+          saveTasks();
+          showToast(`Completed: ${found.title}`);
+          return true;
+        }
+        return false;
+      }
+
+      function deleteTaskByQuery(query) {
+        const q = query.toLowerCase();
+        const before = tasks.length;
+        tasks = tasks.filter(t => !t.title.toLowerCase().includes(q));
+        if (tasks.length !== before) {
+          saveTasks();
+          showToast('Task removed');
+          return true;
+        }
+        return false;
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.7);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.16);
+            osc.stop(ctx.currentTime + i * 0.16 + 0.75);
+          });
+        } catch {}
+      }
+
+      function startTimer(minutes, label = 'Timer') {
+        const mins = parseFloat(minutes);
+        if (!mins || mins <= 0) return;
+        const id = Date.now().toString();
+        const endTime = Date.now() + mins * 60 * 1000;
+        const timerObj = { id, label, endTime, intervalId: null };
+
+        timerObj.intervalId = setInterval(() => {
+          const remaining = timerObj.endTime - Date.now();
+          if (remaining <= 0) {
+            clearInterval(timerObj.intervalId);
+            activeTimers = activeTimers.filter(t => t.id !== id);
+            renderTimers();
+            playChime();
+            const alertMsg = settings.userName
+              ? `Excuse me ${settings.userName}, aapka ${label} timer complete ho gaya hai!`
+              : `Aapka ${label} timer complete ho gaya hai!`;
+            appendMessageDOM('model', alertMsg);
+            speakText(alertMsg);
+            showToast(`⏰ ${label} timer done!`);
+          } else {
+            renderTimers();
+          }
+        }, 1000);
+
+        activeTimers.push(timerObj);
+        renderTimers();
+        showToast(`⏱️ ${label} set for ${mins} min`);
+      }
+
+      function renderTimers() {
+        timersStrip.classList.toggle('hidden', activeTimers.length === 0);
+        timersStrip.innerHTML = '';
+        activeTimers.forEach(t => {
+          const secLeft = Math.max(0, Math.ceil((t.endTime - Date.now()) / 1000));
+          const mm = String(Math.floor(secLeft / 60)).padStart(2, '0');
+          const ss = String(secLeft % 60).padStart(2, '0');
+          const pill = document.createElement('div');
+          pill.className = 'timer-pill';
+          pill.innerHTML = `<span>⏱️ ${escapeHtml(t.label)}: ${mm}:${ss}</span><button title="Cancel">&times;</button>`;
+          pill.querySelector('button').onclick = () => {
+            clearInterval(t.intervalId);
+            activeTimers = activeTimers.filter(x => x.id !== t.id);
+            renderTimers();
+          };
+          timersStrip.appendChild(pill);
+        });
+      }
+
+      function executeActionTag(rawText) {
+        const match = rawText.match(/\[\[ACTION:([\s\S]*?)\]\]/);
+        let cleanText = rawText.replace(/\[\[ACTION:[\s\S]*?\]\]/g, '').trim();
+        if (match) {
+          try {
+            const action = JSON.parse(match[1]);
+            if (action.type === 'add_task' && action.title) addTask(action.title, action.time || '');
+            else if (action.type === 'complete_task' && action.query) completeTaskByQuery(action.query);
+            else if (action.type === 'delete_task' && action.query) deleteTaskByQuery(action.query);
+            else if (action.type === 'set_timer' && action.minutes) startTimer(action.minutes, action.label || 'Timer');
+          } catch {}
+        }
+        return cleanText;
+      }
+
+      // ---------- AI & Local Smart Brain ----------
+      function buildSystemPrompt() {
+        const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' });
+        const pendingTasks = tasks.filter(t => !t.done).map(t => `- ${t.title}${t.time ? ' (' + t.time + ')' : ''}`).join('\n') || 'None';
+        const nameRule = settings.userName
+          ? `The user's preferred name is "${settings.userName}". IMPORTANT: Do NOT overuse their name. Call them "${settings.userName}" ONLY when naturally appropriate (such as the first greeting, warm reassurance, or celebrating a milestone—roughly 15% of replies at most).`
+          : `You do not know the user's name yet; be warm without making up a name.`;
+
+        return `You are Moina, a warm, intelligent, friendly female personal AI assistant.
+Personality: Caring, articulate, subtly witty, practical, and natural—never robotic.
+Languages: You fluently understand and speak Hindi (Devanagari or Roman), English, and Hinglish. Always mirror the user's language and script naturally! If they speak Hinglish, reply in natural conversational Hinglish. If they speak Hindi, reply in clear, natural Hindi. If they speak English, reply in warm English.
+Voice-First Style: Keep replies concise (typically 1-4 sentences unless the user asks for a detailed explanation) and avoid heavy markdown formatting so your response sounds great when spoken aloud.
+${nameRule}
+Current Date & Time: ${nowStr}
+User's Pending Tasks:
+${pendingTasks}
+
+Daily Task & Timer Tools:
+If the user asks to add a task/reminder, complete a task, delete a task, or set a countdown timer, append ONE JSON tag at the very end of your response (never mention the tag aloud):
+- Add task: [[ACTION:{"type":"add_task","title":"Buy milk","time":"6:00 PM"}]]
+- Complete task: [[ACTION:{"type":"complete_task","query":"milk"}]]
+- Delete task: [[ACTION:{"type":"delete_task","query":"milk"}]]
+- Set timer: [[ACTION:{"type":"set_timer","minutes":5,"label":"Chai"}]]`;
+      }
+
+      async function callGeminiAPI(userText) {
+        const model = settings.model || 'gemini-helium';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+
+        const contents = chatHistory.slice(-14).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+        contents.push({ role: 'user', parts: [{ text: userText }] });
+
+        const baseBody = {
+          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+          contents
+        };
+
+        // Add low-latency thinkingConfig for supported Gemini 3.8 / Helium models
+        const bodyWithThinking = { ...baseBody };
+        if (model === 'gemini-helium') {
+          bodyWithThinking.generationConfig = { thinkingConfig: { thinkingLevel: 'minimal' } };
+        } else if (model === 'gemini-3.8-flash') {
+          bodyWithThinking.generationConfig = { thinkingConfig: { thinkingLevel: 'low' } };
+        }
+
+        let res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyWithThinking)
+        });
+
+        // Graceful fallback if a model rejects thinkingConfig
+        if (res.status === 400 && bodyWithThinking.generationConfig) {
+          res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(baseBody)
+          });
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `API Error ${res.status}`);
+        }
+
+        const data = await res.json();
+        const candidateParts = data?.candidates?.[0]?.content?.parts || [];
+        const replyText = candidateParts.filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
+        return replyText || "Sorry, main abhi process nahi kar paayi. Ek baar phir try karein?";
+      }
+
+      // Offline Smart Assistant Fallback (works without API key)
+      function localSmartReply(text) {
+        const lower = text.toLowerCase();
+        const isHindiScript = /[\u0900-\u097F]/.test(text);
+        const isHinglish = /\b(kya|hai|hoon|karo|lagao|batao|aaj|kal|mera|meri|namaste|kaise|ho|shukriya|dhanyavaad|bhai|yaar|haan|nahi)\b/i.test(lower);
+        const shouldUseName = settings.userName && Math.random() < 0.25;
+        const nameBit = shouldUseName ? ` ${settings.userName}` : '';
+
+        // 1. Timer Detection
+        const timerMatch = lower.match(/(\d+(?:\.\d+)?)\s*(min|minute|minutes|मिनट)/i);
+        if (timerMatch && (lower.includes('timer') || lower.includes('lagao') || lower.includes('set') || lower.includes('टाइमर'))) {
+          const mins = timerMatch[1];
+          const labelMatch = text.match(/(?:for|ka|ki)\s+([a-zA-Z\u0900-\u097F]+)\s+timer/i);
+          const label = labelMatch ? labelMatch[1] : 'Focus';
+          return (isHinglish || isHindiScript
+            ? `Done${nameBit}! Maine ${mins} minute ka ${label} timer laga diya hai.`
+            : `Got it${nameBit}! I've set a ${mins}-minute ${label} timer for you.`) +
+            ` [[ACTION:{"type":"set_timer","minutes":${mins},"label":"${label}"}]]`;
+        }
+
+        // 2. Add Task / Reminder
+        if (/^(remind me to|add task|add reminder|task add|याद दिलाना)/i.test(lower) || lower.includes('task add karo') || lower.includes('remind me')) {
+          let title = text
+            .replace(/^(remind me to|add a task to|add task|add reminder to|please remind me to)/i, '')
+            .replace(/(task add karo|remind me|yaad dilana)/gi, '')
+            .trim();
+          const timeMatch = title.match(/\b(?:at|@)\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/i);
+          const time = timeMatch ? timeMatch[1] : '';
+          if (timeMatch) title = title.replace(timeMatch[0], '').trim();
+          if (!title) title = 'Daily Task';
+
+          return (isHinglish || isHindiScript
+            ? `Bilkul${nameBit}, maine "${title}" aapke daily tasks mein add kar diya hai.`
+            : `Sure thing${nameBit}! I've added "${title}" to your daily tasks.`) +
+            ` [[ACTION:{"type":"add_task","title":"${title.replace(/"/g, '')}","time":"${time}"}]]`;
+        }
+
+        // 3. List Tasks
+        if (lower.includes('my tasks') || lower.includes('tasks today') || lower.includes('kya kaam') || lower.includes('schedule')) {
+          const pending = tasks.filter(t => !t.done);
+          if (!pending.length) {
+            return isHinglish
+              ? `Abhi aapki task list bilkul clear hai${nameBit}! Kuch add karna ho toh batayein.`
+              : `Your task list is completely clear right now${nameBit}! Let me know if you want to add anything.`;
+          }
+          const summary = pending.slice(0, 4).map(t => t.title + (t.time ? ` at ${t.time}` : '')).join(', ');
+          return isHinglish
+            ? `Aapke paas ${pending.length} pending tasks hain: ${summary}.`
+            : `You have ${pending.length} pending tasks: ${summary}.`;
+        }
+
+        // 4. Time & Date
+        if (lower.includes('time') || lower.includes('samay') || lower.includes('kitne baje')) {
+          const t = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+          return isHinglish ? `Abhi ${t} baj rahe hain.` : `It's currently ${t}.`;
+        }
+        if (lower.includes('date') || lower.includes('aaj kya din') || lower.includes('today')) {
+          const d = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+          return isHinglish ? `Aaj ${d} hai.` : `Today is ${d}.`;
+        }
+
+        // 5. Greetings & Identity
+        if (/^(hi|hello|hey|namaste|hii|moina)/i.test(lower)) {
+          const greetName = settings.userName ? ` ${settings.userName}` : '';
+          return isHinglish || isHindiScript
+            ? `Namaste${greetName}! Main Moina hoon. Batayein aaj main aapki kya help kar sakti hoon?`
+            : `Hey${greetName}! I'm Moina. How can I help make your day easier?`;
+        }
+
+        if (lower.includes('kaise ho') || lower.includes('how are you')) {
+          return isHinglish
+            ? `Main bilkul badhiya hoon, shukriya! Aap batayein, aaj ka din kaisa chal raha hai?`
+            : `I'm doing wonderful, thank you for asking! How is your day going so far?`;
+        }
+
+        // 6. General prompt nudge when no API key is present
+        return isHinglish || isHindiScript
+          ? `Main abhi Offline Smart Mode mein hoon, toh main aapke tasks, timers aur daily schedule manage kar sakti hoon. Deep AI answers ke liye Settings mein apni Gemini API key add kar dein!`
+          : `I'm currently in Offline Smart Mode, so I can manage your tasks, reminders, and timers right away. Add a free Gemini API key in Settings anytime to unlock my full AI brain!`;
+      }
+
+      // ---------- Main Interaction Flow ----------
+      async function handleUserMessage(rawText) {
+        const text = rawText.trim();
+        if (!text || isThinking) return;
+
+        stopSpeaking();
+        appendMessageDOM('user', text);
+        isThinking = true;
+        updateHeaderStatus();
+        showThinkingBubble();
+
+        let reply = '';
+        try {
+          if (settings.apiKey) {
+            reply = await callGeminiAPI(text);
+          } else {
+            await new Promise(r => setTimeout(r, 420));
+            reply = localSmartReply(text);
+          }
+        } catch (err) {
+          reply = `Oops, Gemini API se connect karne mein problem aayi: ${err.message}. Main abhi local mode mein help kar sakti hoon.`;
+        }
+
+        removeThinkingBubble();
+        isThinking = false;
+        updateHeaderStatus();
+
+        const cleanReply = executeActionTag(reply);
+        chatHistory.push({ role: 'user', text });
+        chatHistory.push({ role: 'model', text: cleanReply });
+        saveChat();
+
+        appendMessageDOM('model', cleanReply);
+        speakText(cleanReply);
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        const submitText = () => {
+          const val = textInput.value.trim();
+          if (!val) return;
+          textInput.value = '';
+          handleUserMessage(val);
+        };
+
+        sendBtn.onclick = submitText;
+        textInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') submitText();
+        });
+
+        const toggleMic = () => {
+          if (isSpeaking) {
+            stopSpeaking();
+            return;
+          }
+          if (isListening) stopListening();
+          else startListening();
+        };
+
+        micBtn.onclick = toggleMic;
+        $('heroOrbTap').onclick = toggleMic;
+
+        document.querySelectorAll('.suggestion-chip').forEach(chip => {
+          chip.onclick = () => handleUserMessage(chip.dataset.prompt);
+        });
+
+        // Language cycle button (Hinglish -> Hindi -> English)
+        $('langCycleBtn').onclick = () => {
+          const order = ['en-IN', 'hi-IN', 'en-US'];
+          const next = order[(order.indexOf(settings.speechLangMode) + 1) % order.length];
+          settings.speechLangMode = next;
+          saveSettings();
+          updateLangBadge();
+          showToast(`Voice input set to: ${langBadge.textContent}`);
+        };
+
+        voiceReplyToggle.onclick = () => {
+          settings.voiceReply = !settings.voiceReply;
+          if (!settings.voiceReply) stopSpeaking();
+          saveSettings();
+          updateToggleUI();
+        };
+
+        handsFreeToggle.onclick = () => {
+          settings.handsFree = !settings.handsFree;
+          saveSettings();
+          updateToggleUI();
+          showToast(settings.handsFree ? 'Auto-Chat enabled' : 'Auto-Chat disabled');
+        };
+
+        // Modals
+        $('openTasksBtn').onclick = () => $('tasksModal').classList.remove('hidden');
+        $('openSettingsBtn').onclick = () => {
+          $('userNameInput').value = settings.userName || '';
+          $('apiKeyInput').value = settings.apiKey || '';
+          $('modelSelect').value = settings.model || 'gemini-helium';
+          populateVoiceSelectors();
+          $('settingsModal').classList.remove('hidden');
+        };
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.onclick = () => $(btn.dataset.close).classList.add('hidden');
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.add('hidden');
+          });
+        });
+
+        $('addTaskBtn').onclick = () => {
+          const val = $('newTaskInput').value.trim();
+          if (!val) return;
+          addTask(val);
+          $('newTaskInput').value = '';
+        };
+
+        $('saveSettingsBtn').onclick = () => {
+          settings.userName = $('userNameInput').value.trim();
+          settings.apiKey = $('apiKeyInput').value.trim();
+          settings.model = $('modelSelect').value;
+          settings.hindiVoiceURI = $('hindiVoiceSelect').value;
+          settings.englishVoiceURI = $('englishVoiceSelect').value;
+          saveSettings();
+          updateHeaderStatus();
+          updateHeroGreeting();
+          $('settingsModal').classList.add('hidden');
+          showToast('Settings saved!');
+        };
+
+        $('clearChatBtn').onclick = () => {
+          chatHistory = [];
+          saveChat();
+          chatViewport.querySelectorAll('.msg-row').forEach(n => n.remove());
+          heroStage.classList.remove('hidden');
+          $('settingsModal').classList.add('hidden');
+          showToast('Chat history cleared');
+        };
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
